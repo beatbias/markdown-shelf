@@ -1,197 +1,153 @@
 # Markdown Shelf
 
-Electron, React, TypeScript 기반의 Windows·macOS 데스크톱 Markdown 뷰어·편집기 및 문서 관리 애플리케이션입니다. 로컬 디렉터리(Windows 환경에서는 WSL 디렉터리 포함)를 워크스페이스로 등록해 Markdown 문서를 열람·편집하고, SQLite 기반 카탈로그 색인·검색·분류·위치 책갈피 관리와 PDF 및 Word(`.docx`) 내보내기를 수행합니다.
+[한국어](#한국어) | [English](#english)
 
 ---
 
-## 주요 기능
+## 한국어
 
-### 1. Markdown 렌더링 및 화면 제어
-- **표준 및 확장 문법 렌더링**: `unified`(`remark-parse`, `remark-gfm`, `remark-math`, `remark-rehype`, `rehype-katex`, `rehype-sanitize`) 파이프라인을 통해 GFM 표·체크리스트·각주와 KaTeX 수식을 HTML로 변환합니다.
-- **커스텀 구문 보정**: 표 셀 및 문단 내부의 `<br>` 태그를 줄바꿈 노드로 변환(`remarkHtmlBreaks`)하고, 괄호·따옴표 뒤에 한국어 조사가 결합될 때 CommonMark 파서에서 누락되는 `**강조**`·`*기울임*` 구문을 보정(`remarkKoreanEmphasis`)합니다.
-- **콜아웃 블록 변환**: 인용문 첫 줄의 `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` 구문을 헤더와 본문이 분리된 콜아웃 UI로 변환합니다.
-- **코드 구문 강조**: `shiki`를 사용해 사전 로드된 22개 언어 코드 블록을 현재 테마에 맞춰 하이라이팅하고 코드 복사 버튼을 제공합니다.
-- **Mermaid 다이어그램**: `mermaid` 코드 블록을 SVG로 렌더링하며, 클릭 시 확대·축소(`20%`~`800%`), 마우스 휠 커서 기준 줌, 드래그 이동, 화면 맞춤을 지원하는 전용 모달을 엽니다.
-- **테마 및 타이포그래피**: 5종 테마(`light`, `sepia`, `dark`, `nord`, `forest`), 4종 본문 너비(`768px`, `1024px`, `1360px`, `100%`), UI·본문 개별 글꼴 프리셋(내장 Pretendard 포함) 및 사용자 지정 폰트, 본문 글자 크기(`13px`~`20px`) 설정을 지원합니다.
+Markdown Shelf는 Windows와 macOS에서 사용하는 데스크톱 Markdown 뷰어·편집기 및 문서 관리 프로그램입니다. 로컬 문서 폴더(Windows에서는 WSL 폴더 포함)를 연결해 여러 Markdown 문서를 탭으로 열어 읽고 편집하며, 원본 파일을 변경하지 않고 카테고리·태그·즐겨찾기·책갈피로 문서를 정리하고 PDF 또는 Word(`.docx`) 파일로 내보낼 수 있습니다.
 
-### 2. 다중 문서 탭 및 원문 편집
-- **탭 상태 관리**: 복수 문서를 탭으로 열고 드래그 앤 드롭으로 순서를 변경하며, 탭 전환 시 개별 스크롤 위치와 편집 상태를 유지합니다. 미저장 탭(`isDirty`)을 닫을 때 저장 확인 대화상자를 표시합니다.
-- **보기 모드 전환**: 렌더링 뷰어(`viewer`), 좌우 분할(`split`), 원문 편집(`editor`) 모드를 전환할 수 있으며, 편집기 컴포넌트(`MarkdownEditor`)는 `React.lazy`로 지연 로드되는 CodeMirror 6 기반으로 동작합니다.
-- **줄바꿈 보존 및 외부 충돌 감지**: 저장 시 원본 문서의 개행 방식(`CRLF` 또는 `LF`)을 유지하며, 편집 중인 파일이 외부 프로그램에서 변경되면 상단 배너를 통해 디스크 재로드 또는 현재 편집본 유지를 선택할 수 있습니다.
+### 주요 기능
 
-### 3. 워크스페이스 및 WSL 연동
-- **로컬 및 WSL 폴더 연결**: 일반 로컬 폴더를 워크스페이스로 등록하며, Windows 환경에서는 `wsl.exe` 명령 출력을 파싱(UTF-16LE / UTF-8 판별 디코딩)하여 설치된 WSL 배포판 목록과 `$HOME` 경로를 조회하고 `\\wsl.localhost\<배포판>` 또는 `\\wsl$\<배포판>` UNC 경로를 연결할 수 있습니다(macOS에서는 WSL 전용 메뉴가 비표시됨).
-- **파일 트리 조작**: 워크스페이스 내부 `.md`, `.markdown` 파일 및 하위 폴더의 생성, 이름 변경, 드래그 앤 드롭 이동, 시스템 탐색기 표시, 휴지통 이동을 지원합니다. 단, WSL UNC 경로 워크스페이스에서는 파일·폴더 삭제 요청을 차단합니다.
-- **실시간 감시 및 증분 색인**: `chokidar`로 파일 추가·변경·삭제를 감시합니다(WSL 경로는 폴링 주기 `1800ms`, 최대 깊이 `12` 적용). 실행 시 SQLite 캐시로 파일 트리를 먼저 구성한 뒤, 백그라운드에서 `mtimeMs`와 `sizeBytes`가 변경된 파일만 비동기 색인합니다.
-
-### 4. 로컬 카탈로그 검색·분류·책갈피
-- **원본 무변경 메타데이터 관리**: `gray-matter`로 YAML Frontmatter(`title`, `category`/`categories`, `tags`/`tag`)를 읽기 전용으로 추출하고, 사용자가 앱에서 추가한 계층형 카테고리·태그·즐겨찾기 정보는 원본 파일을 수정하지 않고 로컬 SQLite(`sql.js`)에 병합 저장합니다.
-- **외부 이동 문서 재연결**: 동일 워크스페이스 내에서 파일이 외부에서 이동되어 기존 경로가 사라진 경우, 본문 SHA-256 해시가 일치하는 기존 레코드에 새 경로를 연결해 분류·책갈피 정보를 유지합니다.
-- **통합 검색**: 제목, 상대 경로, 태그, 본문 평문을 대상으로 키워드 검색 및 카테고리·태그·즐겨찾기 필터링을 수행하며 검색어 주변 문맥 스니펫을 반환합니다.
-- **위치 책갈피**: 본문 텍스트 드래그 또는 현재 스크롤 위치에서 메모·태그·색상을 포함한 책갈피를 생성합니다. 이동 시 인용구 텍스트 매칭, 헤딩 ID, 헤딩 텍스트, 스크롤 비율 순서로 목표 위치를 탐색합니다.
-
-### 5. PDF 및 DOCX 내보내기
-- **내보내기 모드**:
-  - `single`: 현재 활성 문서 1건을 지정한 파일로 저장
-  - `batch`: 사이드바에서 체크박스로 선택한 복수 문서를 지정한 폴더 아래 개별 파일로 일괄 생성(파일명 중복 시 번호 접미사 부여)
-  - `merge`: 선택한 복수 문서를 페이지 구분과 병합 제목이 포함된 단일 파일로 결합
-- **페이지 설정 및 작업 제어**: 용지 크기(`A4` / `Letter`), 용지 방향(`portrait` / `landscape`), 여백(`5mm`~`40mm`), 상단 목차 포함 여부, 머리글·바닥글 표시 여부를 지정할 수 있으며 `AbortController`를 통해 실행 중인 내보내기 작업을 취소할 수 있습니다.
-
-### 6. 선택 텍스트 연동 및 Gemini AI 도우미
-- **드래그 액션 팝오버**: 뷰어 본문에서 2자 이상 텍스트를 선택하면 위치 책갈피 추가, 기본 브라우저 Google 검색, Gemini AI 질의 창 호출 버튼을 표시합니다.
-- **목적별 질의 및 본문 반영**: `@google/genai` SDK를 통해 대체용 수정안(`replace`), 문단 하단 부연 설명(`annotate`), 자유 질문(`general`) 모드로 질의할 수 있습니다. 응답 텍스트는 인라인 서식 기호·공백 정규화 인덱스 매핑(`textApply.ts`)을 거쳐 활성 문서의 선택 구간을 대체하거나 해당 문단(표 내부 선택 시 표 마지막 행) 아래에 `> [!NOTE] 부연 설명` 콜아웃 블록으로 삽입됩니다.
-
----
-
-## PDF / DOCX 변환 파이프라인 비교
-
-| 구분 | PDF 내보내기 (`pdfExporter.ts`, `printTemplate.ts`) | DOCX 내보내기 (`docxExporter.ts`) |
-| --- | --- | --- |
-| 변환 엔진 | 비표시 `BrowserWindow` 로드 후 `webContents.printToPDF` 호출 | `remark-parse` + `remark-gfm` MDAST 순회 후 `docx` 패키지로 바이너리 생성 |
-| 수식 (`$...$`, `$$...$$`) | `remark-math` + `rehype-katex` + 로컬 폰트 경로가 주입된 `katex.min.css`로 수식 렌더링 | 별도 수식 조판 없이 텍스트 노드로 출력 |
-| Mermaid 코드 블록 | 인쇄 템플릿 내부에서 `mermaid.min.js`로 SVG 변환 완료(`window.__MD_EXPORT_READY__`) 대기 후 출력 | 일반 코드 블록(`[코드: mermaid]`) 형태로 출력 |
-| 로컬 이미지 | 워크스페이스 하위 경로 검증 후 Base64 Data URL로 HTML에 인라인 삽입 | 워크스페이스 하위 경로 검증 후 `png`/`jpg`/`gif`/`bmp` 파일을 읽어 최대 너비 `560px` 비율로 `ImageRun` 삽입 |
-| 목차 및 머리글·바닥글 | H1~H4 추출 HTML 목차, Chromium 인쇄 템플릿 기반 문서 제목·날짜·페이지 번호 표시 | H1~H3 추출 단락 목차 및 `PageBreak`, Word 기본 `Header`·`Footer`(`PageNumber.CURRENT / TOTAL_PAGES`) 삽입 (OS별 기본 서체 `Apple SD Gothic Neo`/`Menlo` 또는 `Malgun Gothic`/`Consolas` 적용) |
-
----
-
-## 프로세스 및 디렉터리 구조
-
-```mermaid
-flowchart LR
-  subgraph Renderer["Renderer Process (React + Zustand)"]
-    UI["Viewer / CodeMirror Editor / Panels"]
-    Store["useAppStore & tabState"]
-  end
-
-  subgraph Preload["Preload Script (Isolated Context)"]
-    Bridge["window.mdApi (contextBridge)"]
-  end
-
-  subgraph Main["Main Process (Electron Node.js)"]
-    IPC["ipcHandlers"]
-    WS["WorkspaceService & FileWatcher"]
-    DB["CatalogStore (sql.js SQLite)"]
-    EXP["ExportOrchestrator (PDF / DOCX)"]
-    AI["SettingsService (safeStorage) & GeminiService"]
-    WSL["WslService (wsl.exe / UNC)"]
-    PROTO["md-asset:// Protocol Handler"]
-  end
-
-  UI --> Store
-  Store <-->|"IPC invoke / event"| Bridge
-  Bridge <--> IPC
-  IPC --> WS
-  IPC --> DB
-  IPC --> EXP
-  IPC --> AI
-  IPC --> WSL
-  UI -->|"로컬 이미지 요청"| PROTO
-  PROTO --> WS
-```
-
-```text
-markdown-shelf/
-├── build/                        # electron-builder 패키징 리소스 (icon.icns, icon.ico, icon.png, splash.bmp)
-├── scripts/
-│   ├── generate-icon.mjs         # 멀티 해상도 ICNS·ICO, 512px PNG, 스플래시 BMP 생성 스크립트
-│   └── after-pack.cjs            # Windows 패키징 시 실행파일 PE 리소스에 아이콘·버전 정보 주입
-├── src/
-│   ├── main/                     # Electron Main 프로세스
-│   │   ├── index.ts              # 앱 생명주기, 단일 인스턴스 잠금, 스플래시 창, md-asset 프로토콜 등록
-│   │   ├── ipcHandlers.ts        # IPC 채널 핸들러 바인딩
-│   │   ├── splashWindow.ts       # 초기화 상태 표시용 프레임리스 스플래시 창
-│   │   ├── exporters/            # PDF/DOCX 변환기 및 비동기 작업 오케스트레이터
-│   │   └── services/             # 카탈로그 DB, 워크스페이스, 파일 감시, Frontmatter, WSL, 설정, Gemini 연동
-│   ├── preload/                  # contextBridge 기반 window.mdApi 노출 및 타입 선언
-│   ├── renderer/                 # React UI 레이어
-│   │   ├── components/           # 뷰어, 편집기, 탭 바, 사이드바, 우측 패널, 플로팅 툴바, 모달 컴포넌트
-│   │   ├── lib/                  # Markdown 렌더링 파이프라인, 테마, 폰트, 원문 텍스트 치환·첨부 유틸리티
-│   │   ├── store/                # Zustand 전역 상태 및 탭 컬렉션 순수 상태 함수
-│   │   └── styles/               # Tailwind CSS 및 내장 Pretendard 스타일시트
-│   └── shared/                   # 프로세스 간 공유 타입, IPC 계약, 경로 검증(pathGuard), WSL 경로, remark 플러그인
-├── tests/                        # Vitest 단위 테스트 스위트 (14개 파일)
-├── electron.vite.config.ts       # Main / Preload / Renderer 번들링 설정
-├── electron-builder.yml          # macOS(DMG/ZIP) 및 Windows(Portable/NSIS) 빌드 설정
-└── vitest.config.ts              # 테스트 환경 설정
-```
-
----
-
-## 보안 경계 및 데이터 저장 구조
-
-- **렌더러 샌드박스 격리**: 모든 `BrowserWindow`는 `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` 옵션으로 생성되며, 렌더러는 `src/shared/ipcContract.ts`에 정의된 `window.mdApi` 메서드만 호출할 수 있습니다.
-- **워크스페이스 경로 제한 (`pathGuard.ts`)**: 파일 읽기·저장·생성·이동·삭제, 내보내기 대상 로드, `md-asset://` 커스텀 프로토콜을 통한 로컬 이미지 참조는 모두 등록된 워크스페이스 루트 하위 경로인지 검증(`isPathWithinAnyRoot`, `resolveSafeAssetPath`)한 뒤 실행됩니다. 외부 링크 열기는 `http://` 및 `https://` 스킴만 허용합니다.
-- **API Key 암호화 보관 (`settingsService.ts`)**: Gemini API Key는 렌더러 `localStorage`에 저장되지 않으며, Main 프로세스에서 Electron `safeStorage`(macOS Keychain, Windows DPAPI 등 OS 보안 암호화 저장소)로 암호화한 문자열만 `settings.json`에 기록합니다. 렌더러에는 등록 여부와 마스킹된 문자열(`앞 4자...뒤 4자`)만 반환됩니다.
-- **런타임 데이터 저장 경로 (`appDataPath.ts`)**:
-  - **Portable 실행 모드** (`PORTABLE_EXECUTABLE_DIR` 환경변수 존재 시): `<실행파일 위치>/data/catalog.sqlite`, `<실행파일 위치>/data/settings.json`
-  - **일반 실행 및 설치 모드**: Electron `app.getPath('userData')` 하위의 `catalog.sqlite`, `settings.json`
-  - UI 레이아웃 설정(테마, 패널 폭·표시 여부, 글꼴 프리셋, 본문 크기, 플로팅 툴바 좌표)은 렌더러 `localStorage`에 저장됩니다.
-
----
-
-## 기술 스택
-
-| 분류 | 사용 패키지 |
-| --- | --- |
-| 코어 런타임 및 번들러 | Electron 33, electron-vite 2, Vite 5, electron-builder 25, TypeScript 5.7 |
-| 프론트엔드 UI 및 상태 관리 | React 18, Zustand 5, Tailwind CSS 3, Lucide React, Pretendard |
-| Markdown 파싱 및 뷰어 렌더링 | unified 11, remark-parse, remark-gfm, remark-math, remark-rehype, rehype-katex, rehype-sanitize, rehype-stringify, KaTeX 0.16, Shiki 1, Mermaid 11 |
-| 원문 편집기 | CodeMirror 6 (`@codemirror/view`, `@codemirror/state`, `@codemirror/lang-markdown`, `@codemirror/theme-one-dark`) |
-| 데이터 저장 및 파일 처리 | sql.js 1.12 (WASM SQLite), chokidar 3.6, gray-matter 4 |
-| 문서 내보내기 및 외부 연동 | docx 9, image-size, `@google/genai` 3.8 |
-| 코드 품질 및 테스트 | Vitest 2, ESLint 9, typescript-eslint 8 |
-
----
-
-## 개발 및 빌드
-
-### 사전 요구 사항
-- Node.js 및 npm (`@types/node` `^22.10.2`, Electron `^33.3.1` 기준 구성)
-- 플랫폼별 배포 패키지 생성 시 해당 OS 환경(`dist:mac`은 macOS, `dist:win`은 Windows x64 대상) 적용
+- **Markdown 문서 열람**: 표, 체크리스트, 각주, 수식(`$...$`, `$$...$$`), 콜아웃 상자(`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), 코드 블록(언어별 색상 구분 및 복사 버튼), Mermaid 다이어그램(클릭 시 확대·축소·이동 창 열기)을 화면에 표시합니다.
+- **읽기 화면 맞춤**: 5가지 색상 테마(라이트, 세피아, 다크, 노드, 포레스트), 4가지 본문 폭(`좁게`, `표준`, `넓게`, `전체 너비`), UI·본문 개별 글꼴 및 본문 글자 크기(`13px`~`20px`)를 설정할 수 있습니다.
+- **다중 탭 및 편집**: 여러 문서를 동시에 탭으로 열어 순서 변경과 탭별 스크롤 위치 유지를 지원하며, **뷰어**, **분할 편집**, **편집** 모드를 오가며 문서를 수정·저장할 수 있습니다. 열려 있는 파일이 외부 프로그램에서 변경되면 다시 불러올지 여부를 선택할 수 있습니다.
+- **폴더 연결 및 파일 관리**: 복수의 문서 폴더(Windows에서는 WSL 배포판 내부 폴더 포함)를 워크스페이스로 연결하고 앱 안에서 새 문서·폴더 생성, 이름 변경, 드래그 이동, 탐색기(Finder) 열기, 휴지통 이동을 수행합니다(WSL 폴더에서는 데이터 보호를 위해 파일·폴더 삭제가 제한됩니다).
+- **통합 검색·분류·책갈피**: 문서 상단 Frontmatter의 제목·카테고리·태그를 자동으로 인식하며, 원본 파일을 건드리지 않고 앱 자체 카테고리·태그·즐겨찾기를 추가해 분류합니다. 제목·경로·태그·본문 키워드 검색과 함께, 본문 특정 구절이나 읽던 위치에 메모·색상·태그가 붙은 책갈피를 남겨 해당 지점으로 바로 이동할 수 있습니다.
+- **PDF 및 Word(`.docx`) 내보내기**: 현재 문서 단일 저장, 선택한 여러 문서의 개별 파일 일괄 변환, 여러 문서를 1개 파일로 합쳐 저장하는 병합 내보내기를 지원합니다. 용지 크기(`A4` / `Letter`), 용지 방향(세로 / 가로), 여백(`5mm`~`40mm`), 상단 목차, 머리글·바닥글(페이지 번호) 포함 여부를 지정할 수 있습니다(수식 조판과 Mermaid 다이어그램 그래픽 출력은 PDF 내보내기에서 지원되며, Word 내보내기에서는 일반 텍스트와 코드 블록으로 저장됩니다).
+- **선택 문구 도구 및 Gemini AI 도우미**: 본문에서 텍스트를 드래그하면 책갈피 추가, 기본 브라우저 Google 검색, Gemini AI 질문 창을 열 수 있습니다. 개인 Gemini API Key를 등록하면 문장 다듬기·번역 결과를 본문 선택 위치에 덮어쓰거나 해당 문단 아래에 부연 설명 상자로 덧붙일 수 있습니다.
 
 ### 설치 및 실행
+
+#### 배포 파일 실행
+- **macOS**: 배포된 `.dmg` 또는 `.zip` 압축 파일 안의 `Markdown Shelf.app`을 실행합니다.
+- **Windows**: 설치 프로그램(`setup-x64.exe`)으로 설치하거나 무설치 실행파일(`portable-x64.exe`)을 실행합니다(Portable 버전은 실행파일 옆 `data` 폴더에 분류 정보와 설정을 보관합니다).
+
+#### 소스 코드에서 실행 및 빌드
+Node.js와 npm이 설치된 환경에서 아래 명령어로 실행하거나 배포 파일을 생성할 수 있습니다.
+
 ```bash
 # 의존성 설치
 npm install
 
-# 개발 모드 실행 (HMR 적용)
+# 개발 모드 실행
 npm run dev
+
+# 운영체제별 배포 패키지 생성 (release/ 폴더에 출력)
+npm run dist:mac   # macOS (.dmg, .zip)
+npm run dist:win   # Windows (Portable .exe, Setup .exe)
 ```
 
-### 스크립트 목록
+### 사용 방법
 
-| 명령어 | 동작 설명 |
-| --- | --- |
-| `npm run dev` | `electron-vite dev`로 Main·Preload 빌드 및 Renderer 개발 서버 실행 |
-| `npm run build` | `out/` 디렉터리에 프로덕션 번들 생성 |
-| `npm run preview` | 빌드된 `out/` 산출물로 Electron 앱 미리보기 실행 |
-| `npm run typecheck` | Node(`tsconfig.node.json`) 및 Web(`tsconfig.web.json`) TypeScript 타입 검사 |
-| `npm run lint` | `src/` 및 `tests/` 대상 ESLint 정적 검사 |
-| `npm test` | `tests/**/*.test.ts` 대상 Vitest 단위 테스트 실행 |
-| `npm run generate:icon` | `build/icon.icns`, `build/icon.ico`, `build/icon.png`, `build/splash.bmp` 리소스 파일 재생성 |
-| `npm run dist:mac` | 아이콘 생성 및 번들 빌드 후 `release/` 하위에 macOS `.dmg` 및 `.zip` 패키지 생성 |
-| `npm run dist:win` | 아이콘 생성 및 번들 빌드 후 `release/` 하위에 Windows x64 Portable 실행파일과 NSIS 설치 파일 패키징 |
+1. **문서 폴더 연결하기**
+   - 초기 화면 또는 하단 플로팅 도구 모음의 **폴더 추가** 버튼을 눌러 Markdown 파일(`.md`, `.markdown`)이 들어 있는 폴더를 선택합니다(Windows에서는 **WSL 폴더 추가**를 통해 Linux 배포판 경로를 연결할 수 있습니다).
+2. **문서 읽기 및 편집하기**
+   - 좌측 패널의 파일 트리에서 문서를 클릭하면 상단 탭에 열립니다.
+   - 하단 플로팅 도구 모음에서 **뷰어 / 분할 편집 / 편집** 모드를 선택하고, 본문 표시 너비와 색상 테마를 전환합니다.
+   - 플로팅 도구 모음은 왼쪽 손잡이 아이콘을 드래그해 위치를 옮기거나(더블클릭 시 하단 중앙 복귀), 오른쪽 접기 버튼으로 최소화할 수 있습니다.
+3. **목차 이동·분류·책갈피 활용하기**
+   - 우측 패널의 **목차** 탭에서 각 절 제목을 눌러 본문 위치를 이동합니다.
+   - 우측 패널의 **분류** 탭에서 즐겨찾기, 카테고리, 태그를 지정하고, 좌측 패널 상단의 **탐색 / 카테고리 / 태그 / 즐겨찾기** 탭 및 검색창으로 원하는 문서를 찾습니다.
+   - 본문 문구를 마우스로 드래그한 뒤 **책갈피**를 누르거나, 우측 패널의 **책갈피** 탭에서 `+` 버튼을 눌러 현재 읽던 위치를 기록합니다. 저장된 책갈피 항목을 클릭하면 해당 문서의 위치로 이동합니다.
+4. **PDF / Word(`.docx`)로 내보내기**
+   - **단일 문서 내보내기**: 문서를 연 상태에서 하단 도구 모음의 **내보내기**를 누르고 출력 형식(`PDF` 또는 `Word`), 용지 크기, 방향, 여백, 목차·머리글 옵션을 선택한 뒤 저장 경로를 지정합니다.
+   - **일괄 또는 병합 내보내기**: 좌측 목록에서 내보낼 문서 왼쪽의 체크박스를 2개 이상 선택한 뒤 **내보내기**를 누릅니다. 작업 범위에서 **선택 문서 일괄 개별 저장** 또는 **선택 문서 1개 파일로 병합**을 선택하여 변환합니다.
+5. **글꼴 및 Gemini AI 설정하기 (선택)**
+   - 하단 도구 모음의 톱니바퀴 버튼(**환경 설정**)에서 인터페이스 글꼴, 문서 본문 글꼴, 본문 글자 크기를 변경할 수 있습니다.
+   - **Gemini AI** 항목에서 Google AI Studio API Key를 등록하고 사용할 모델을 선택한 뒤 **AI 설정 저장**을 누릅니다. 이후 뷰어 본문을 드래그해 **Gemini에게 묻기**를 누르면 문장 다듬기·번역·부연 설명 작성을 요청하고 결과를 활성 문서에 반영할 수 있습니다(반영 후 저장 단축키로 파일에 기록합니다).
 
----
-
-## 단축키
+### 단축키
 
 | 단축키 | 동작 |
 | --- | --- |
 | `Ctrl + S` (`Cmd + S`) | 현재 활성 문서 저장 |
 | `Ctrl + E` (`Cmd + E`) | 뷰어 / 분할 편집 / 편집 모드 순환 전환 |
-| `Ctrl + K` (`Cmd + K`) | 좌측 패널 열기 및 문서 검색창 포커스 |
-| `Ctrl + B` (`Cmd + B`) | 좌측 탐색 패널 표시·숨김 토글 |
-| `Ctrl + \` (`Cmd + \`) | 우측 목차·책갈피·분류 패널 표시·숨김 토글 |
-| `Ctrl + W` (`Cmd + W`) | 현재 활성 문서 탭 닫기 |
-| `Ctrl + Tab` / `Ctrl + Shift + Tab` | 다음 / 이전 문서 탭으로 전환 (macOS에서는 `Cmd + Shift + ]` / `Cmd + Shift + [` 함께 지원) |
-| `Ctrl + 1` ~ `Ctrl + 9` | 1번째~9번째 문서 탭으로 즉시 이동 |
-| `Ctrl + Enter` (`Cmd + Enter`) | Gemini AI 도우미 창에서 프롬프트 전송 |
-| `+` / `-` / `0` / `Esc` | Mermaid 확대 보기 모달에서 확대 / 축소 / 100% 초기화 / 닫기 |
+| `Ctrl + K` (`Cmd + K`) | 좌측 패널 열기 및 문서 검색창 이동 |
+| `Ctrl + B` (`Cmd + B`) | 좌측 탐색 패널 표시·숨김 전환 |
+| `Ctrl + \` (`Cmd + \`) | 우측 목차·책갈피·분류 패널 표시·숨김 전환 |
+| `Ctrl + W` (`Cmd + W`) | 현재 문서 탭 닫기 |
+| `Ctrl + Tab` / `Ctrl + Shift + Tab` | 다음 / 이전 문서 탭 전환 (macOS에서는 `Cmd + Shift + ]` / `Cmd + Shift + [` 함께 지원) |
+| `Ctrl + 1` ~ `Ctrl + 9` (`Cmd + 1` ~ `9`) | 1번째~9번째 문서 탭으로 이동 |
+| `Ctrl + Enter` (`Cmd + Enter`) | Gemini AI 창에서 질문 전송 |
+| `+` / `-` / `0` / `Esc` | Mermaid 다이어그램 확대 창에서 확대 / 축소 / 100% 크기 / 닫기 |
+
+### 라이선스
+
+이 프로젝트는 [MIT License](./LICENSE)에 따라 배포됩니다.
 
 ---
 
-## 라이선스
+## English
 
-MIT License
+Markdown Shelf is a desktop Markdown viewer, editor, and document organizer for Windows and macOS. Connect your local document folders (including WSL folders on Windows) to open and edit multiple Markdown files in tabs, organize documents with categories, tags, favorites, and bookmarks without modifying your original files, and export documents to PDF or Word (`.docx`).
+
+### Features
+
+- **Markdown Viewing**: Displays tables, task lists, footnotes, math expressions (`$...$`, `$$...$$`), callout boxes (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), syntax-highlighted code blocks with copy buttons, and Mermaid diagrams (click any diagram to open a pan-and-zoom viewer).
+- **Reading Customization**: Offers 5 color themes (`Light`, `Sepia`, `Dark`, `Nord`, `Forest`), 4 content width options (`Narrow`, `Standard`, `Wide`, `Full`), separate font settings for the app interface and document body, and adjustable body font size (`13px`–`20px`).
+- **Multi-Tab Reading and Editing**: Open multiple documents in draggable tabs while keeping separate scroll positions per tab. Switch between **Viewer**, **Split**, and **Editor** modes to write and save changes, with reload prompts when an open file is modified by another program.
+- **Workspace Folders and File Management**: Connect multiple local folders (and WSL distribution folders on Windows) as workspaces to create, rename, drag-to-move, reveal in Finder/Explorer, or move `.md` / `.markdown` files and folders to the trash (file and folder deletion is disabled on WSL folders to prevent accidental data loss).
+- **Search, Classification, and Bookmarks**: Reads document titles, categories, and tags from YAML Frontmatter, and lets you assign app-managed categories, custom tags, and favorites without altering source files. Search across titles, paths, tags, and body text, or save position bookmarks with notes, colors, and tags to jump back to specific passages.
+- **PDF and Word (`.docx`) Export**: Export the current document, batch-convert multiple selected documents into separate files, or merge multiple documents into a single file. Customize page size (`A4` / `Letter`), orientation (`Portrait` / `Landscape`), margins (`5mm`–`40mm`), table of contents, and headers/footers with page numbers (typeset math equations and rendered Mermaid diagrams are included in PDF exports, while Word exports save them as plain text and code blocks).
+- **Selection Tools and Gemini AI Assistant**: Select text in the viewer to save a bookmark, search Google in your default browser, or open the Gemini AI window. After registering your own Gemini API Key in Settings, you can request rewrites, translations, or explanations and insert them into the document as a replacement or a note box below the paragraph.
+
+### Installation and Running
+
+#### Running Packaged Releases
+- **macOS**: Open `Markdown Shelf.app` from the `.dmg` disk image or `.zip` archive.
+- **Windows**: Install via the setup installer (`setup-x64.exe`) or run the standalone executable (`portable-x64.exe`, which stores catalog data and settings in a `data` folder next to the executable).
+
+#### Running and Building from Source
+With Node.js and npm installed, run the following commands:
+
+```bash
+# Install dependencies
+npm install
+
+# Launch in development mode
+npm run dev
+
+# Build distributable packages (output to release/)
+npm run dist:mac   # macOS (.dmg, .zip)
+npm run dist:win   # Windows (Portable .exe, Setup .exe)
+```
+
+### How to Use
+
+1. **Connect a Document Folder**
+   - Click **Add Folder** on the welcome screen or on the floating bottom toolbar to select a local folder containing `.md` or `.markdown` files (on Windows, you can also select **Add WSL Folder** to browse Linux distributions).
+2. **Read and Edit Documents**
+   - Click any file in the left sidebar tree to open it in a tab.
+   - Use the floating toolbar to switch between **Viewer / Split / Editor** modes and adjust content width or color theme.
+   - Drag the handle on the left side of the floating toolbar to reposition it (double-click the handle to reset its position), or click the minimize button on the right to collapse it.
+3. **Navigate Headings, Organize, and Bookmark**
+   - Open the **TOC** tab in the right panel and click any heading to scroll to that section.
+   - Open the **Classify** tab in the right panel to mark favorites or assign categories and tags, then filter or search documents from the left sidebar tabs (**Explorer / Categories / Tags / Favorites**).
+   - Select text in the document and click **Bookmark** (or click `+` in the right panel's **Bookmarks** tab) to save the current reading spot with a note and tags. Click any saved bookmark to jump back to that passage.
+4. **Export to PDF or Word (`.docx`)**
+   - **Single Document**: Open the document, click **Export** on the floating toolbar, choose the format (`PDF` or `Word`), configure page size, orientation, margins, TOC, and header/footer options, and pick a destination file.
+   - **Batch or Merged Export**: Check the boxes next to two or more documents in the left sidebar, click **Export**, and choose either **Batch Export** (individual files in a target folder) or **Merge Export** (combined into one file).
+5. **Configure Fonts and Gemini AI (Optional)**
+   - Click the gear icon (**Settings**) on the floating toolbar to change UI/document fonts and body font size.
+   - Under the **Gemini AI** section in Settings, enter your Google AI Studio API Key, select a model, and save. You can then highlight text in the viewer and click **Ask Gemini** to refine sentences, translate text, or append explanatory notes to the document (press the save shortcut afterward to write changes to disk).
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + S` (`Cmd + S`) | Save active document |
+| `Ctrl + E` (`Cmd + E`) | Cycle through Viewer / Split / Editor modes |
+| `Ctrl + K` (`Cmd + K`) | Open left sidebar and focus the search input |
+| `Ctrl + B` (`Cmd + B`) | Show or hide the left sidebar |
+| `Ctrl + \` (`Cmd + \`) | Show or hide the right panel (TOC / Bookmarks / Classification) |
+| `Ctrl + W` (`Cmd + W`) | Close active document tab |
+| `Ctrl + Tab` / `Ctrl + Shift + Tab` | Switch to next / previous tab (`Cmd + Shift + ]` / `Cmd + Shift + [` also supported on macOS) |
+| `Ctrl + 1` – `Ctrl + 9` (`Cmd + 1` – `9`) | Jump to tab 1–9 |
+| `Ctrl + Enter` (`Cmd + Enter`) | Send prompt in the Gemini AI window |
+| `+` / `-` / `0` / `Esc` | Zoom in / Zoom out / Reset to 100% / Close in the Mermaid diagram modal |
+
+### License
+
+This project is distributed under the [MIT License](./LICENSE).
