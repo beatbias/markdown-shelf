@@ -1,0 +1,47 @@
+# 의존성 패키지
+node_modules/
+
+# 빌드 및 배포 산출물
+# 참고: build/ 디렉터리는 electron-builder 리소스(icon.icns, icon.ico, icon.png, splash.bmp) 경로이므로 추적 대상에 유지한다.
+out/
+release/
+dist/
+
+# TypeScript 증분 빌드 및 린트·테스트 캐시
+*.tsbuildinfo
+.eslintcache
+coverage/
+
+# 런타임 로컬 데이터베이스 및 설정 파일
+data/
+/settings.json
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.tmp
+
+# 환경 변수
+.env
+.env.*
+!.env.example
+
+# 로그
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 운영체제 및 에디터 메타데이터
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~

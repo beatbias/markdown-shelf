@@ -1,0 +1,77 @@
+appId: com.markdownshelf.desktop
+productName: Markdown Shelf
+copyright: Copyright © 2026 Markdown Shelf
+electronDist: node_modules/electron/dist
+afterPack: scripts/after-pack.cjs
+directories:
+  buildResources: build
+  output: release
+extraResources:
+  - from: build/icon.ico
+    to: icon.ico
+  - from: build/icon.png
+    to: icon.png
+files:
+  - out/**/*
+  - '!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}'
+  - '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
+  - '!**/node_modules/*.d.ts'
+  - '!**/node_modules/.bin'
+  - '!node_modules/shiki/**/*'
+  - '!node_modules/@shikijs/**/*'
+  - '!node_modules/@codemirror/**/*'
+  - '!node_modules/@lezer/**/*'
+  - '!node_modules/lucide-react/**/*'
+  - '!node_modules/react/**/*'
+  - '!node_modules/react-dom/**/*'
+  - '!node_modules/zustand/**/*'
+  - '!node_modules/mermaid/dist/chunks/**/*'
+  - '!node_modules/mermaid/dist/*.mjs'
+  - '!node_modules/mermaid/dist/*.esm*'
+  - '!node_modules/cytoscape/**/*'
+  - '!node_modules/katex/src/**/*'
+  - '!node_modules/katex/contrib/**/*'
+  - '!node_modules/pretendard/**/*'
+asarUnpack:
+  - node_modules/sql.js/dist/sql-wasm.wasm
+  - node_modules/katex/dist/**
+  - node_modules/mermaid/dist/mermaid.min.js
+mac:
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  darkModeSupport: true
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  target:
+    - dmg
+    - zip
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+win:
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+portable:
+  artifactName: ${productName}-${version}-portable-x64.${ext}
+  splashImage: build/splash.bmp
+fileAssociations:
+  - ext: md
+    name: Markdown Document
+    description: Markdown Document
+    role: Editor
+  - ext: markdown
+    name: Markdown Document
+    description: Markdown Document
+    role: Editor
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Markdown Shelf
+  artifactName: ${productName}-${version}-setup-x64.${ext}

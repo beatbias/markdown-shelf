@@ -1,0 +1,35 @@
+/*
+ * Windows ClearType / DirectWrite 환경에서 가변 폰트(Variable Font)의 흐림·가늘어짐 현상을 방지하기 위해
+ * 힌팅이 적용된 정적(Static) Pretendard WOFF2 4종(400/500/600/700)을 로컬 번들한다.
+ */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('pretendard/dist/web/static/woff2/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('pretendard/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('pretendard/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');
+}
