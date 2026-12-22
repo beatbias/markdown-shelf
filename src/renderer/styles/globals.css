@@ -197,6 +197,44 @@ body,
   color: var(--md-text-primary);
 }
 
+/* 전폭 슬림 커스텀 타이틀바 */
+.app-titlebar {
+  height: 36px;
+  background-color: var(--md-bg-topbar);
+  border-bottom: 1px solid var(--md-border);
+  color: var(--md-text-primary);
+  -webkit-app-region: drag;
+}
+
+.app-titlebar[data-drag-disabled='true'] {
+  -webkit-app-region: no-drag;
+}
+
+.app-titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.app-titlebar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--md-text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-titlebar-btn:hover {
+  background-color: var(--md-tab-hover);
+  color: var(--md-text-primary);
+}
+
+.app-titlebar-btn[data-active='true'] {
+  color: var(--md-accent);
+  background-color: var(--md-tab-hover);
+}
+
 /* 디자인된 다중 문서 탭 바 */
 .app-tabbar {
   background-color: var(--md-tabbar-bg);

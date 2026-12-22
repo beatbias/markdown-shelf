@@ -19,6 +19,7 @@ import { ExportOrchestrator } from './exporters/exportOrchestrator';
 import { SettingsService } from './services/settingsService';
 import { GeminiService } from './services/geminiService';
 import { WslService } from './services/wslService';
+import { WindowChromeService } from './services/windowChromeService';
 
 export interface IpcDependencies {
   getMainWindow: () => BrowserWindow | null;
@@ -30,6 +31,7 @@ export interface IpcDependencies {
   settingsService: SettingsService;
   geminiService: GeminiService;
   wslService: WslService;
+  windowChromeService: WindowChromeService;
 }
 
 export function registerIpcHandlers(deps: IpcDependencies): void {
@@ -42,10 +44,15 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
     exportOrchestrator,
     settingsService,
     geminiService,
-    wslService
+    wslService,
+    windowChromeService
   } = deps;
 
   ipcMain.handle(IPC_CHANNELS.APP_INFO, () => runtimeInfo);
+
+  ipcMain.handle(IPC_CHANNELS.WINDOW_SYNC_THEME, (_event, themeId: string) => {
+    windowChromeService.syncTheme(themeId);
+  });
 
   // -------------------- 워크스페이스 --------------------
   ipcMain.handle(IPC_CHANNELS.WORKSPACE_LIST, () => workspaceService.listWorkspaces());

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { app, BrowserWindow, Menu, net, protocol, safeStorage, shell } from 'electron';
+import { app, BrowserWindow, Menu, nativeTheme, net, protocol, safeStorage, shell } from 'electron';
 import { IPC_CHANNELS } from '@shared/ipcContract';
 import { resolveSafeAssetPath } from '@shared/pathGuard';
 import { ensureDataDirectory, resolveDataLocation } from './services/appDataPath';
@@ -12,6 +12,7 @@ import { ExportOrchestrator } from './exporters/exportOrchestrator';
 import { SettingsService } from './services/settingsService';
 import { GeminiService } from './services/geminiService';
 import { WslService } from './services/wslService';
+import { WindowChromeService } from './services/windowChromeService';
 import { registerIpcHandlers } from './ipcHandlers';
 import { createSplashWindow, updateSplashStatus } from './splashWindow';
 
@@ -33,6 +34,7 @@ let splashWindow: BrowserWindow | null = null;
 let catalogStore: CatalogStore | null = null;
 let workspaceServiceInstance: WorkspaceService | null = null;
 let watcherManager: FileWatcherManager | null = null;
+let windowChromeServiceInstance: WindowChromeService | null = null;
 
 function closeSplashWindow(): void {
   if (splashWindow && !splashWindow.isDestroyed()) {
@@ -119,7 +121,8 @@ function configureApplicationMenu(): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-function createMainWindow(): BrowserWindow {
+function createMainWindow(chromeService?: WindowChromeService | null): BrowserWindow {
+  const chromeOpts = chromeService?.buildInitialWindowOptions();
   const win = new BrowserWindow({
     width: 1400,
     height: 900,
@@ -129,6 +132,7 @@ function createMainWindow(): BrowserWindow {
     icon: resolveAppIconPath(),
     show: false,
     autoHideMenuBar: true,
+    ...chromeOpts,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -247,6 +251,17 @@ async function bootstrap(): Promise<void> {
     });
     const geminiService = new GeminiService(settingsService);
     const wslService = new WslService();
+    const windowChromeService = new WindowChromeService(
+      process.platform,
+      settingsService,
+      {
+        setThemeSource: (source) => {
+          nativeTheme.themeSource = source;
+        }
+      },
+      () => mainWindow
+    );
+    windowChromeServiceInstance = windowChromeService;
 
     registerIpcHandlers({
       getMainWindow: () => mainWindow,
@@ -262,10 +277,11 @@ async function bootstrap(): Promise<void> {
       exportOrchestrator,
       settingsService,
       geminiService,
-      wslService
+      wslService,
+      windowChromeService
     });
 
-    mainWindow = createMainWindow();
+    mainWindow = createMainWindow(windowChromeService);
     mainWindow.on('closed', () => {
       mainWindow = null;
     });
@@ -294,7 +310,7 @@ if (!hasSingleInstanceLock) {
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        mainWindow = createMainWindow();
+        mainWindow = createMainWindow(windowChromeServiceInstance);
       }
     });
   });

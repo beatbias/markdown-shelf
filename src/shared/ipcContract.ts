@@ -1,6 +1,7 @@
 import type {
   AppRuntimeInfo,
   AppSettingsView,
+  AppThemeId,
   Category,
   CreateBookmarkRequest,
   CreateEntryRequest,
@@ -31,6 +32,7 @@ import type {
 
 export const IPC_CHANNELS = {
   APP_INFO: 'app:info',
+  WINDOW_SYNC_THEME: 'window:syncTheme',
 
   WORKSPACE_LIST: 'workspace:list',
   WORKSPACE_PICK_AND_ADD: 'workspace:pickAndAdd',
@@ -85,6 +87,7 @@ export const IPC_CHANNELS = {
 
 export interface MdApi {
   getAppInfo(): Promise<AppRuntimeInfo>;
+  syncWindowTheme(themeId: AppThemeId): Promise<void>;
 
   listWorkspaces(): Promise<Workspace[]>;
   pickAndAddWorkspace(defaultPath?: string): Promise<Workspace | null>;

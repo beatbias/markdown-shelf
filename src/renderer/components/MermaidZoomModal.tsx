@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { isMacPlatform } from '../lib/platform';
+import { useAppStore } from '../store/useAppStore';
 
 interface MermaidZoomModalProps {
   svgHtml: string | null;
@@ -24,6 +26,8 @@ function getSvgNaturalSize(svgEl: SVGSVGElement): { width: number; height: numbe
 }
 
 export const MermaidZoomModal: React.FC<MermaidZoomModalProps> = ({ svgHtml, onClose }) => {
+  const runtimePlatform = useAppStore((s) => s.runtimeInfo?.platform);
+  const isMac = isMacPlatform(runtimePlatform);
   const [scale, setScale] = useState<number>(1);
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -183,7 +187,11 @@ export const MermaidZoomModal: React.FC<MermaidZoomModalProps> = ({ svgHtml, onC
       aria-modal="true"
       aria-label="Mermaid 다이어그램 확대 보기"
     >
-      <div className="h-12 px-4 flex items-center justify-between bg-slate-900 text-slate-100 border-b border-slate-700 select-none shrink-0">
+      <div
+        className={`app-titlebar-no-drag h-12 flex items-center justify-between bg-slate-900 text-slate-100 border-b border-slate-700 select-none shrink-0 ${
+          isMac ? 'pl-20 pr-4' : 'px-4'
+        }`}
+      >
         <div className="flex items-center gap-2 text-xs">
           <span className="font-semibold">Mermaid 다이어그램 확대 보기</span>
           <span className="text-slate-400">

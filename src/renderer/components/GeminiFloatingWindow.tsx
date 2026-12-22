@@ -15,6 +15,7 @@ import {
   X
 } from 'lucide-react';
 import type { GeminiAskPurpose } from '@shared/types';
+import { TITLE_BAR_HEIGHT } from '@shared/windowChrome';
 import { renderMarkdownToHtml } from '../lib/markdownPipeline';
 import { getModKeyLabel } from '../lib/platform';
 import { useAppStore } from '../store/useAppStore';
@@ -84,10 +85,11 @@ const DEFAULT_EXPANDED_HEIGHT = 600;
 const MIN_WIDTH = 380;
 const MIN_HEIGHT = 340;
 const VIEWPORT_MARGIN = 12;
+const TOP_SAFE_MARGIN = TITLE_BAR_HEIGHT + 8;
 
 function clampSize(width: number, height: number): WindowSize {
   const maxW = Math.max(MIN_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2);
-  const maxH = Math.max(MIN_HEIGHT, window.innerHeight - VIEWPORT_MARGIN * 2);
+  const maxH = Math.max(MIN_HEIGHT, window.innerHeight - TOP_SAFE_MARGIN - VIEWPORT_MARGIN);
   return {
     width: Math.min(maxW, Math.max(MIN_WIDTH, Math.round(width))),
     height: Math.min(maxH, Math.max(MIN_HEIGHT, Math.round(height)))
@@ -96,10 +98,10 @@ function clampSize(width: number, height: number): WindowSize {
 
 function clampPos(x: number, y: number, width: number, height: number): { x: number; y: number } {
   const maxX = Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN);
-  const maxY = Math.max(VIEWPORT_MARGIN, window.innerHeight - height - VIEWPORT_MARGIN);
+  const maxY = Math.max(TOP_SAFE_MARGIN, window.innerHeight - height - VIEWPORT_MARGIN);
   return {
     x: Math.min(maxX, Math.max(VIEWPORT_MARGIN, Math.round(x))),
-    y: Math.min(maxY, Math.max(VIEWPORT_MARGIN, Math.round(y)))
+    y: Math.min(maxY, Math.max(TOP_SAFE_MARGIN, Math.round(y)))
   };
 }
 
@@ -412,7 +414,7 @@ export const GeminiFloatingWindow: React.FC = () => {
       }}
       role="dialog"
       aria-label="Gemini AI 도우미"
-      className="fixed z-50 flex flex-col rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden"
+      className="app-titlebar-no-drag fixed z-50 flex flex-col rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden"
     >
       {/* 상단 드래그 헤더 */}
       <div

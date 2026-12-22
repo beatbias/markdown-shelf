@@ -4,6 +4,7 @@ import { useAppStore } from './store/useAppStore';
 import { findTabById } from './store/tabState';
 import { getModKeyLabel, isWindowsPlatform } from './lib/platform';
 import { Sidebar } from './components/Sidebar';
+import { TitleBar } from './components/TitleBar';
 import { DocumentTabBar } from './components/DocumentTabBar';
 import { FloatingToolbar } from './components/FloatingToolbar';
 import { MarkdownViewer } from './components/MarkdownViewer';
@@ -226,6 +227,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="h-screen w-screen flex flex-col app-surface-main">
+      <TitleBar />
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
         {leftPanelVisible && (
           <>

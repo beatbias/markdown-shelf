@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import type { AppSettingsView, UpdateSettingsRequest } from '@shared/types';
+import type { AppSettingsView, AppThemeId, UpdateSettingsRequest } from '@shared/types';
+import { isAppThemeId } from '@shared/windowChrome';
 
 export interface SecretCipher {
   isAvailable(): boolean;
@@ -12,6 +13,7 @@ interface StoredSettingsFile {
   geminiApiKeyEncrypted?: string;
   geminiModel?: string;
   geminiSystemPrompt?: string;
+  uiTheme?: AppThemeId;
 }
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
@@ -132,6 +134,19 @@ export class SettingsService {
     } catch {
       return null;
     }
+  }
+
+  getUiTheme(): AppThemeId {
+    const stored = this.cached.uiTheme;
+    return stored && isAppThemeId(stored) ? stored : 'light';
+  }
+
+  setUiTheme(themeId: AppThemeId): void {
+    if (!isAppThemeId(themeId) || this.cached.uiTheme === themeId) {
+      return;
+    }
+    this.cached.uiTheme = themeId;
+    this.persist();
   }
 
   getSettingsView(): AppSettingsView {

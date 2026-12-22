@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS, type MdApi } from '@shared/ipcContract';
 import type {
+  AppThemeId,
   CreateBookmarkRequest,
   CreateEntryRequest,
   ExportOptions,
@@ -17,6 +18,8 @@ import type {
 
 const api: MdApi = {
   getAppInfo: () => ipcRenderer.invoke(IPC_CHANNELS.APP_INFO),
+  syncWindowTheme: (themeId: AppThemeId) =>
+    ipcRenderer.invoke(IPC_CHANNELS.WINDOW_SYNC_THEME, themeId),
 
   listWorkspaces: () => ipcRenderer.invoke(IPC_CHANNELS.WORKSPACE_LIST),
   pickAndAddWorkspace: (defaultPath?: string) =>

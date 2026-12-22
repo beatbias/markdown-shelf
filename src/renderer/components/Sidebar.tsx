@@ -112,12 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ width }) => {
       style={{ width }}
       className="shrink-0 app-surface-panel flex flex-col h-full select-none"
     >
-      <div className="px-2.5 pt-2.5 pb-2 border-b border-slate-200/80 dark:border-slate-800 space-y-2">
-        <div className="flex items-center">
-          <span className="font-bold text-xs tracking-tight text-blue-700 dark:text-blue-400">
-            Markdown Shelf
-          </span>
-        </div>
+      <div className="px-2.5 py-2 border-b border-slate-200/80 dark:border-slate-800">
         <div className="relative">
           <Search className="w-3.5 h-3.5 opacity-45 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input

@@ -1,4 +1,8 @@
-export type AppThemeId = 'light' | 'sepia' | 'dark' | 'nord' | 'forest';
+import type { AppThemeId } from '@shared/types';
+import { isAppThemeId } from '@shared/windowChrome';
+
+export type { AppThemeId };
+export { isAppThemeId };
 
 export interface ThemePreset {
   id: AppThemeId;
@@ -57,10 +61,6 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     previewAccent: '#34d399'
   }
 ];
-
-export function isAppThemeId(value: string): value is AppThemeId {
-  return THEME_PRESETS.some((preset) => preset.id === value);
-}
 
 export function getThemePreset(themeId: AppThemeId): ThemePreset {
   return THEME_PRESETS.find((preset) => preset.id === themeId) ?? THEME_PRESETS[0];

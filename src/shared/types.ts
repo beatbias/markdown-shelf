@@ -129,6 +129,8 @@ export interface WorkspaceRefreshEvent {
   changed: boolean;
 }
 
+export type AppThemeId = 'light' | 'sepia' | 'dark' | 'nord' | 'forest';
+
 export interface AppRuntimeInfo {
   version: string;
   platform: NodeJS.Platform;

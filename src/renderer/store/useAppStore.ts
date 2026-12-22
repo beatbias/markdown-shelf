@@ -411,6 +411,9 @@ function loadStoredCustomFont(key: string): string {
 export const useAppStore = create<AppStoreState>((set, get) => {
   const initialTheme = loadInitialTheme();
   applyThemeToDocument(initialTheme);
+  if (typeof window !== 'undefined' && window.mdApi?.syncWindowTheme) {
+    void window.mdApi.syncWindowTheme(initialTheme);
+  }
 
   const initialFontPreset = loadStoredFontPreset('markdown-shelf-font-preset');
   const initialCustomFont = loadStoredCustomFont('markdown-shelf-font-custom');
@@ -523,7 +526,8 @@ export const useAppStore = create<AppStoreState>((set, get) => {
         window.mdApi.listCategories(),
         window.mdApi.listTags(),
         window.mdApi.listBookmarks(),
-        window.mdApi.getSettings()
+        window.mdApi.getSettings(),
+        window.mdApi.syncWindowTheme(get().theme)
       ]);
 
       const trees: Record<string, FileNode[]> = {};
@@ -549,6 +553,7 @@ export const useAppStore = create<AppStoreState>((set, get) => {
     setTheme: (themeId) => {
       applyThemeToDocument(themeId);
       set({ theme: themeId });
+      void window.mdApi.syncWindowTheme(themeId);
     },
 
     setFontPreset: (preset) => {
